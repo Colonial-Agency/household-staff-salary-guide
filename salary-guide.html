@@ -1,0 +1,259 @@
+<!--
+  Household Staff Salary Guide & Cost Calculator
+  Published by Colonial Agency (https://colonialdomestics.com), a Beverly Hills household staffing agency founded in 1963.
+  Live tool: https://colonialdomestics.com/household-staff-salary-guide/
+  License: MIT (see LICENSE)
+
+  Drop this block into any WordPress page (Custom HTML block or Elementor HTML widget) on a site that runs the
+  WP Job Openings plugin. It reads the job postings from the site's own REST API, so it updates itself.
+-->
+<div class="cd-sg" id="cd-sg" data-endpoint="/wp-json/wp/v2/awsm_job_openings?per_page=100&_fields=id,date,title,link">
+  <style>
+    .cd-sg{--teal:#47777a;--teal-d:#355d60;--teal-l:#e8f0f0;--ink:#1d2526;--muted:#66706f;--line:#e3e7e6;--paper:#faf9f6;
+      color:var(--ink);font-size:16px;line-height:1.6;max-width:1100px;margin:0 auto}
+    .cd-sg *{box-sizing:border-box}
+    .cd-sg h2{font-size:clamp(1.5rem,3vw,2.1rem);line-height:1.2;margin:0 0 .4em;color:var(--ink)}
+    .cd-sg h3{font-size:1.15rem;margin:0 0 .5em;color:var(--ink)}
+    .cd-sg p{margin:0 0 1em}
+    .cd-sg .muted{color:var(--muted)}
+    .cd-sg .small{font-size:14px}
+    .cd-sg .badge{display:inline-flex;align-items:center;gap:8px;background:var(--teal-l);color:var(--teal-d);font-weight:600;font-size:13px;padding:5px 12px;border-radius:99px;margin-bottom:14px}
+    .cd-sg .badge i{width:8px;height:8px;border-radius:50%;background:#2fa36b;box-shadow:0 0 0 4px rgba(47,163,107,.18)}
+    .cd-sg .controls{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}
+    .cd-sg label{display:block;font-size:13px;font-weight:700;letter-spacing:.02em;margin-bottom:6px;color:var(--ink)}
+    .cd-sg select,.cd-sg input{width:100%;height:46px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;color:var(--ink)}
+    .cd-sg select:focus,.cd-sg input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-l)}
+    .cd-sg .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 1px 2px rgba(0,0,0,.03),0 10px 30px -18px rgba(0,0,0,.18)}
+    .cd-sg .result{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:start}
+    .cd-sg .big{font-size:clamp(1.9rem,4vw,2.6rem);font-weight:700;line-height:1.1;color:var(--teal-d);letter-spacing:-.02em}
+    .cd-sg .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+    .cd-sg .stat{background:var(--paper);border-radius:12px;padding:12px}
+    .cd-sg .stat b{display:block;font-size:1.1rem}
+    .cd-sg .stat span{font-size:12.5px;color:var(--muted)}
+    .cd-sg .calc .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+    .cd-sg .totals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 8px}
+    .cd-sg .totals div{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+    .cd-sg .totals b{display:block;font-size:1.15rem;color:var(--teal-d)}
+    .cd-sg .totals span{font-size:12px;color:var(--muted)}
+    .cd-sg table{width:100%;border-collapse:collapse;margin-top:6px;font-size:15px}
+    .cd-sg th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--line)}
+    .cd-sg td{padding:11px 12px;border-bottom:1px solid #f0f2f1;vertical-align:top}
+    .cd-sg tr:last-child td{border-bottom:0}
+    .cd-sg td.r,.cd-sg th.r{text-align:right;white-space:nowrap}
+    .cd-sg a{color:var(--teal-d);font-weight:600}
+    .cd-sg .bar{height:8px;border-radius:99px;background:var(--teal-l);position:relative;margin-top:6px}
+    .cd-sg .bar span{position:absolute;top:0;bottom:0;border-radius:99px;background:var(--teal)}
+    .cd-sg .jobs{display:grid;gap:8px;margin-top:8px}
+    .cd-sg .job{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);background:#fff;transition:border-color .15s}
+    .cd-sg .job:hover{border-color:var(--teal)}
+    .cd-sg .job b{font-weight:600}
+    .cd-sg .job span{white-space:nowrap;color:var(--teal-d);font-weight:700}
+    .cd-sg .cta{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+    .cd-sg .cta a{display:block;text-align:center;padding:14px 18px;border-radius:12px;text-decoration:none;font-weight:700}
+    .cd-sg .cta .p{background:var(--teal);color:#fff}
+    .cd-sg .cta .p:hover{background:var(--teal-d)}
+    .cd-sg .cta .s{border:1.5px solid var(--teal);color:var(--teal-d)}
+    .cd-sg .sec{margin-top:34px}
+    .cd-sg .faq details{border-bottom:1px solid var(--line);padding:14px 0}
+    .cd-sg .faq summary{font-weight:700;cursor:pointer}
+    .cd-sg .faq details p{margin:10px 0 0;color:var(--muted)}
+    .cd-sg .note{font-size:13px;color:var(--muted);margin-top:10px}
+    .cd-sg .loading{padding:40px;text-align:center;color:var(--muted)}
+    @media (max-width:760px){.cd-sg .controls,.cd-sg .result,.cd-sg .cta,.cd-sg .calc .row{grid-template-columns:1fr}.cd-sg .stats,.cd-sg .totals{grid-template-columns:1fr 1fr 1fr}}
+  </style>
+
+  <span class="badge"><i></i> Live data from Colonial Agency job postings</span>
+  <h2>Household Staff Salary Guide &amp; Cost Calculator</h2>
+  <p class="muted">What do private households pay for a housekeeper, nanny, private chef or house manager? This guide uses the real starting salaries in Colonial Agency's current job postings, and updates automatically as new positions are posted. Since 1963, Colonial has placed household staff with private families in Beverly Hills and nationwide.</p>
+
+  <div class="controls">
+    <div><label for="cd-role">Position</label><select id="cd-role"></select></div>
+    <div><label for="cd-region">Location</label><select id="cd-region"></select></div>
+  </div>
+
+  <div id="cd-out"><div class="loading">Loading current salaries…</div></div>
+
+  <div class="sec card calc" id="cd-calc">
+    <h3>Estimate your monthly cost</h3>
+    <p class="small muted">Starts at the typical rate for the position you picked. Adjust the rate and schedule to match your household.</p>
+    <div class="row">
+      <div><label for="cd-rate">Hourly rate ($)</label><input id="cd-rate" type="number" min="0" step="1" inputmode="decimal"></div>
+      <div><label for="cd-hours">Hours per week</label><input id="cd-hours" type="number" min="1" max="168" step="1" value="40" inputmode="numeric"></div>
+    </div>
+    <div class="totals">
+      <div><b id="cd-wk">·</b><span>per week</span></div>
+      <div><b id="cd-mo">·</b><span>per month</span></div>
+      <div><b id="cd-yr">·</b><span>per year</span></div>
+    </div>
+    <p class="note">Gross wages only. Payroll taxes, workers' compensation, benefits and overtime rules vary by state and schedule and are not included. Ask Colonial for a full cost estimate for your household.</p>
+  </div>
+
+  <div class="cta">
+    <a class="p" href="/contacts/">Hire through Colonial Agency</a>
+    <a class="s" href="/jobs/">Looking for work? See all open positions</a>
+  </div>
+
+  <div class="sec">
+    <h3>All positions at a glance</h3>
+    <p class="small muted">Starting pay in Colonial's current postings, converted to hourly and yearly so every role can be compared. Yearly figures assume a 40-hour week (2,080 hours).</p>
+    <div class="card" style="padding:8px 8px 4px;overflow-x:auto"><table id="cd-table"><thead><tr><th>Position</th><th class="r">Typical hourly</th><th class="r">Typical yearly</th><th class="r">Postings</th></tr></thead><tbody></tbody></table></div>
+    <p class="note" id="cd-asof"></p>
+  </div>
+
+  <div class="sec faq">
+    <h3>Frequently asked questions</h3>
+    <details><summary>Where does this salary data come from?</summary><p>Every figure comes from the starting salaries in Colonial Agency's own current job postings on this website. The guide reads them live, so the numbers change as positions are filled and new ones are posted.</p></details>
+    <details><summary>Why do some roles show a yearly salary and others an hourly rate?</summary><p>Senior and full-time roles such as house managers, private chefs and some nannies are usually offered as an annual salary. Housekeepers, caregivers and many other roles are offered hourly. The table converts both so you can compare them.</p></details>
+    <details><summary>What affects what I should offer?</summary><p>Location, experience, schedule (live-in, weekends, overnights), the size of the property and extra duties such as cooking, laundry or travel. Postings for estates and high-net-worth households often include full benefits.</p></details>
+    <details><summary>Does the calculator include taxes and benefits?</summary><p>No. It shows gross wages only. As a household employer you may also owe payroll taxes and need workers' compensation; rules depend on your state. Colonial can walk you through the full cost.</p></details>
+  </div>
+
+  <script>
+  (function () {
+    var root = document.getElementById('cd-sg');
+    if (!root) return;
+    var $ = function (s) { return root.querySelector(s); };
+
+    var ROLES = [
+      ['manager', 'House / Estate Manager', /\b(house|estate|ranch|property)\s+manager\b/i],
+      ['nanny', 'Nanny', /\b(nanny|nannies|newborn care|governess|rota nanny)\b/i],
+      ['nurse', 'Private Duty Nurse (LVN/RN)', /\b(lvn|rn|nurse)\b/i],
+      ['caregiver', 'Caregiver / Companion', /\b(caregiver|companion)\b/i],
+      ['execHk', 'Executive / Lead Housekeeper', /\b(executive|lead)\s+housekeeper\b/i],
+      ['housekeeper', 'Housekeeper / Laundress', /\b(housekeeper|laundress|maid)\b/i],
+      ['chef', 'Private Chef / Cook', /\b(chef|cook)\b/i],
+      ['assistant', 'Personal / Family Assistant', /\b(personal|family|executive)\s+assistant\b/i],
+      ['grounds', 'Gardener / Grounds', /\b(gardener|horticulturist|landscape|groundskeeper)\b/i],
+      ['houseman', 'Houseman / Maintenance', /\b(houseman|maintenance|handyman)\b/i],
+      ['driver', 'Chauffeur / Driver', /\b(chauffeur|driver)\b/i]
+    ];
+    var STATES = { CA: 'California', FL: 'Florida', NY: 'New York', CO: 'Colorado', WA: 'Washington', NV: 'Nevada', TX: 'Texas', MA: 'Massachusetts', CT: 'Connecticut', NJ: 'New Jersey', IL: 'Illinois', AZ: 'Arizona', HI: 'Hawaii', WY: 'Wyoming' };
+    var HOURS_YEAR = 2080;
+
+    function decode(html) { var t = document.createElement('textarea'); t.innerHTML = html; return t.value; }
+    function money(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
+    function k(n) { return n >= 1000 ? '$' + (Math.round(n / 1000)) + 'K' : money(n); }
+    function median(a) { var s = a.slice().sort(function (x, y) { return x - y; }); var m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+    function esc(s) { return String(s).replace(/[\x26<>"']/g, function (c) { return '\x26#' + c.charCodeAt(0) + ';'; }); }
+
+    function parse(job) {
+      var title = decode(job.title ? job.title.rendered : '');
+      var pay = title.match(/\$\s?([\d,.]+)\s?(k)?\s*(?:-|–|to)\s*\$?\s?([\d,.]+)\s?(k)?\s*\/\s*(hour|hr|annually|annual|year|yr)|\$\s?([\d,.]+)\s?(k)?\s*\/\s*(hour|hr|annually|annual|year|yr)/i);
+      if (!pay) return null;
+      var lo, hi, unit;
+      if (pay[1]) { lo = parseFloat(pay[1].replace(/,/g, '')) * (pay[2] || pay[4] ? 1000 : 1); hi = parseFloat(pay[3].replace(/,/g, '')) * (pay[4] || pay[2] ? 1000 : 1); unit = pay[5]; }
+      else { lo = hi = parseFloat(pay[6].replace(/,/g, '')) * (pay[7] ? 1000 : 1); unit = pay[8]; }
+      var yearly = /ann|year|yr/i.test(unit);
+      var hourly = yearly ? ((lo + hi) / 2) / HOURS_YEAR : (lo + hi) / 2;
+      if (hourly <= 5 || hourly >= 500 || isNaN(hourly)) return null;
+      var role = null;
+      for (var i = 0; i < ROLES.length; i++) { if (ROLES[i][2].test(title)) { role = ROLES[i][0]; break; } }
+      if (!role) return null;
+      var loc = title.match(/\bin\s+([A-Za-z .'-]+),\s*([A-Z]{2})\b/);
+      var name = title.replace(/\s*\(Starting Salary:.*$/i, '').replace(/!+$/, '').trim();
+      return { title: name, link: job.link, date: job.date, role: role, city: loc ? loc[1].trim() : '', state: loc ? loc[2] : '',
+        hourly: hourly, yearlyOffer: yearly, payText: (title.match(/Starting Salary:\s*([^)]*)/i) || [, ''])[1].trim() };
+    }
+
+    var jobs = [], roleSel = $('#cd-role'), regionSel = $('#cd-region'), out = $('#cd-out'), rateIn = $('#cd-rate'), hoursIn = $('#cd-hours');
+
+    function roleName(key) { for (var i = 0; i < ROLES.length; i++) if (ROLES[i][0] === key) return ROLES[i][1]; return key; }
+    function filtered() {
+      var r = roleSel.value, g = regionSel.value;
+      return jobs.filter(function (j) { return (r === 'all' || j.role === r) ? (g === 'all' || j.state === g) : false; });
+    }
+
+    function renderResult() {
+      var list = filtered(), r = roleSel.value;
+      if (!list.length) {
+        out.innerHTML = '<div class="card"><h3>No current postings for this combination</h3><p class="muted" style="margin:0">Try "All locations", or contact Colonial: we place this role nationwide and can advise on current pay.</p></div>';
+        return;
+      }
+      var h = list.map(function (j) { return j.hourly; }), lo = Math.min.apply(null, h), hi = Math.max.apply(null, h), med = median(h);
+      var mostYearly = list.filter(function (j) { return j.yearlyOffer; }).length > list.length / 2;
+      var headline = mostYearly ? k(med * HOURS_YEAR) + ' <span style="font-size:.5em;color:var(--muted);font-weight:600">per year</span>' : money(med) + '<span style="font-size:.5em;color:var(--muted);font-weight:600">/hour</span>';
+      var jobsHtml = list.slice().sort(function (a, b) { return b.date.localeCompare(a.date); }).slice(0, 6).map(function (j) {
+        return '<a class="job" href="' + esc(j.link) + '"><b>' + esc(j.title) + '</b><span>' + esc(j.payText.replace(/\s*\+.*$/, '')) + '</span></a>';
+      }).join('');
+      out.innerHTML =
+        '<div class="result">' +
+          '<div class="card"><div class="muted small">Typical starting pay · ' + esc(r === 'all' ? 'all positions' : roleName(r)) + (regionSel.value !== 'all' ? ' · ' + esc(STATES[regionSel.value] || regionSel.value) : '') + '</div>' +
+          '<div class="big">' + headline + '</div>' +
+          '<div class="stats">' +
+            '<div class="stat"><b>' + money(lo) + '–' + money(hi) + '</b><span>hourly range</span></div>' +
+            '<div class="stat"><b>' + k(lo * HOURS_YEAR) + '–' + k(hi * HOURS_YEAR) + '</b><span>yearly range (40 h/wk)</span></div>' +
+            '<div class="stat"><b>' + list.length + '</b><span>current posting' + (list.length === 1 ? '' : 's') + '</span></div>' +
+          '</div>' +
+          '<p class="note" style="margin:14px 0 0">Starting pay offered in current postings. Final pay depends on experience, schedule and duties.</p>' +
+          '</div>' +
+          '<div class="card"><h3>Current openings</h3><div class="jobs">' + jobsHtml + '</div>' +
+          (list.length > 6 ? '<p class="note"><a href="/jobs/">See all ' + list.length + ' openings</a></p>' : '') + '</div>' +
+        '</div>';
+      rateIn.value = Math.round(med);
+      calc();
+    }
+
+    function calc() {
+      var rate = parseFloat(rateIn.value) || 0, hrs = Math.min(168, Math.max(0, parseFloat(hoursIn.value) || 0));
+      var wk = rate * hrs;
+      $('#cd-wk').textContent = money(wk);
+      $('#cd-mo').textContent = money(wk * 52 / 12);
+      $('#cd-yr').textContent = money(wk * 52);
+    }
+
+    function renderTable() {
+      var body = root.querySelector('#cd-table tbody'), html = '';
+      var maxH = Math.max.apply(null, jobs.map(function (j) { return j.hourly; }));
+      ROLES.forEach(function (r) {
+        var l = jobs.filter(function (j) { return j.role === r[0]; });
+        if (!l.length) return;
+        var m = median(l.map(function (j) { return j.hourly; }));
+        html += '<tr><td><a href="#cd-sg" data-role="' + r[0] + '">' + esc(r[1]) + '</a><div class="bar"><span style="left:0;width:' + (m / maxH * 100).toFixed(1) + '%"></span></div></td>' +
+          '<td class="r">' + money(m) + '</td><td class="r">' + k(m * HOURS_YEAR) + '</td><td class="r">' + l.length + '</td></tr>';
+      });
+      body.innerHTML = html;
+      body.querySelectorAll('a[data-role]').forEach(function (a) {
+        a.addEventListener('click', function (e) { e.preventDefault(); roleSel.value = a.getAttribute('data-role'); regionSel.value = 'all'; renderResult(); root.scrollIntoView({ behavior: 'smooth' }); });
+      });
+      var latest = jobs.map(function (j) { return j.date; }).sort().pop();
+      $('#cd-asof').textContent = 'Based on ' + jobs.length + ' current Colonial Agency postings with a stated salary' + (latest ? ', latest posted ' + new Date(latest).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '') + '.';
+    }
+
+    function fillSelects() {
+      var roleOpts = '<option value="all">All positions</option>';
+      ROLES.forEach(function (r) { if (jobs.some(function (j) { return j.role === r[0]; })) roleOpts += '<option value="' + r[0] + '">' + esc(r[1]) + '</option>'; });
+      roleSel.innerHTML = roleOpts;
+      var states = {}; jobs.forEach(function (j) { if (j.state) states[j.state] = (states[j.state] || 0) + 1; });
+      var regOpts = '<option value="all">All locations</option>';
+      Object.keys(states).sort(function (a, b) { return states[b] - states[a]; }).forEach(function (s) { regOpts += '<option value="' + s + '">' + esc(STATES[s] || s) + ' (' + states[s] + ')</option>'; });
+      regionSel.innerHTML = regOpts;
+      var pre = roleSel.querySelector('option[value="housekeeper"]'); if (pre) roleSel.value = 'housekeeper';
+    }
+
+    roleSel.addEventListener('change', renderResult);
+    regionSel.addEventListener('change', renderResult);
+    rateIn.addEventListener('input', calc);
+    hoursIn.addEventListener('input', calc);
+
+    // Structured data so search engines and AI assistants understand the tool
+    var ld = document.createElement('script');
+    ld.type = 'application/ld+json';
+    ld.text = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebApplication', name: 'Household Staff Salary Guide and Cost Calculator',
+      applicationCategory: 'BusinessApplication', operatingSystem: 'Any', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      url: location.href.split('#')[0], description: 'Live starting salaries for housekeepers, nannies, private chefs, house managers and other household staff, from Colonial Agency job postings, with a monthly cost calculator.',
+      provider: { '@type': 'Organization', name: 'Colonial Agency', url: location.origin } });
+    root.appendChild(ld);
+
+    fetch(root.getAttribute('data-endpoint'), { credentials: 'same-origin' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (data) {
+        jobs = (data || []).map(parse).filter(Boolean);
+        if (!jobs.length) throw new Error('no data');
+        fillSelects(); renderResult(); renderTable();
+      })
+      .catch(function () {
+        out.innerHTML = '<div class="card"><h3>Salary data is temporarily unavailable</h3><p class="muted" style="margin:0">Please <a href="/jobs/">browse current openings</a> or contact Colonial Agency for current pay rates.</p></div>';
+      });
+  })();
+  </script>
+</div>
